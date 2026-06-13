@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Turn a built or described backend feature into a structured feature-spec.md consumable by any AI agent or teammate.",
   "bin": {
-    "feature-spec": "./bin/cli.js"
+    "feature-spec": "bin/cli.js"
   },
   "files": [
     "bin/",
