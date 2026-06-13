@@ -1,0 +1,16 @@
+node_modules/
+*.log
+npm-debug.log*
+
+# local test output from running the installer
+docs/specs/
+AGENTS.md
+GEMINI.md
+.github/copilot-instructions.md
+.cursor/
+.kilocode/
+.windsurf/
+.amp/
+CLAUDE.md
+
+.claude/
