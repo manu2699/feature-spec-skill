@@ -10,6 +10,12 @@ const SKILL_SRC = path.join(__dirname, "..", "SKILL.md");
 const SKILL_CONTENT = fs.readFileSync(SKILL_SRC, "utf8");
 const PKG_NAME = "feature-spec";
 
+const genericAgentSkill = {
+  label: "Generic Agent Skill",
+  type: "copy",
+  dest: () => path.join(process.cwd(), ".agents", "skills", `${PKG_NAME}.md`),
+}
+
 // Each platform entry: where to write, and how (copy vs append-section)
 const PLATFORMS = {
   claude: {
@@ -18,10 +24,9 @@ const PLATFORMS = {
     dest: () => path.join(os.homedir(), ".claude", "skills", `${PKG_NAME}.md`),
   },
   "claude-project": {
-    label: "Claude Code (project CLAUDE.md)",
-    type: "append",
-    dest: () => path.join(process.cwd(), "CLAUDE.md"),
-    section: `\n\n## feature-spec skill\nThis project uses the feature-spec skill. Run \`/feature-spec\` to generate a structured spec from the current feature branch.\nSee [SKILL.md](./SKILL.md) for full instructions.\n`,
+    label: "Claude Code (project)",
+    type: "copy",
+    dest: () => path.join(process.cwd(), ".claude", "skills", `${PKG_NAME}.md`),
   },
   cursor: {
     label: "Cursor",
@@ -38,23 +43,21 @@ const PLATFORMS = {
     type: "copy",
     dest: () => path.join(process.cwd(), ".windsurf", "rules", `${PKG_NAME}.md`),
   },
-  codex: {
-    label: "Codex (OpenAI)",
-    type: "append",
-    dest: () => path.join(process.cwd(), "AGENTS.md"),
-    section: `\n\n## feature-spec\n${SKILL_CONTENT}\n`,
+  agents: {
+    ...genericAgentSkill,
+    label: "Agents folder (.agents/) - Generic",
   },
-  gemini: {
-    label: "Gemini CLI",
-    type: "append",
-    dest: () => path.join(process.cwd(), "GEMINI.md"),
-    section: `\n\n## feature-spec\n${SKILL_CONTENT}\n`,
+  codex: {
+    ...genericAgentSkill,
+    label: "Codex (OpenAI)",
+  },
+  antigravity: {
+    ...genericAgentSkill,
+    label: "Antigravity",
   },
   copilot: {
+    ...genericAgentSkill,
     label: "GitHub Copilot",
-    type: "append",
-    dest: () => path.join(process.cwd(), ".github", "copilot-instructions.md"),
-    section: `\n\n## feature-spec\n${SKILL_CONTENT}\n`,
   },
   "amp-code": {
     label: "Amp Code",
@@ -127,22 +130,18 @@ function autoDetect() {
   const home = os.homedir();
 
   if (fs.existsSync(path.join(home, ".claude"))) hits.push("claude");
+  if (fs.existsSync(path.join(cwd, ".agents"))) hits.push("agents");
   if (fs.existsSync(path.join(cwd, ".cursor"))) hits.push("cursor");
   if (fs.existsSync(path.join(cwd, ".kilocode"))) hits.push("kilocode");
   if (fs.existsSync(path.join(cwd, ".windsurf"))) hits.push("windsurf");
-  if (fs.existsSync(path.join(cwd, ".amp"))) hits.push("amp-code");
-  if (fs.existsSync(path.join(cwd, ".github"))) hits.push("copilot");
-  if (fs.existsSync(path.join(cwd, "AGENTS.md"))) hits.push("codex");
-  if (fs.existsSync(path.join(cwd, "GEMINI.md"))) hits.push("gemini");
 
-  return hits.length > 0 ? hits : ["claude"]; // fallback to claude global
+  return hits.length > 0 ? hits : ["agents"];
 }
 
 // ── CLI entry ──────────────────────────────────────────────────────────────
 
 const [, , cmd, ...args] = process.argv;
 const platformFlag = args.find((a) => !a.startsWith("--"));
-const isAll = args.includes("--all");
 
 if (!cmd || cmd === "help") {
   console.log(`
@@ -151,7 +150,6 @@ feature-spec — install a structured spec skill into your AI agent
 Usage:
   npx feature-spec install                   auto-detect agents in this project
   npx feature-spec install <platform>        install for one platform
-  npx feature-spec install --all             install for all supported platforms
   npx feature-spec uninstall [platform]      remove (omit platform to auto-detect)
   npx feature-spec list                      show supported platforms
 
@@ -171,9 +169,7 @@ if (cmd === "list") {
 
 if (cmd === "install") {
   let targets;
-  if (isAll) {
-    targets = Object.keys(PLATFORMS);
-  } else if (platformFlag) {
+  if (platformFlag) {
     if (!PLATFORMS[platformFlag]) {
       console.error(`Unknown platform: ${platformFlag}`);
       console.error(`Run: npx feature-spec list`);
