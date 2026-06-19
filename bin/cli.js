@@ -13,7 +13,7 @@ const PKG_NAME = "feature-spec";
 const genericAgentSkill = {
   label: "Generic Agent Skill",
   type: "copy",
-  dest: () => path.join(process.cwd(), ".agents", "skills", `${PKG_NAME}.md`),
+  dest: () => path.join(process.cwd(), ".agents", "skills", PKG_NAME, "SKILL.md"),
 }
 
 // Each platform entry: where to write, and how (copy vs append-section)
@@ -21,12 +21,12 @@ const PLATFORMS = {
   claude: {
     label: "Claude Code (global)",
     type: "copy",
-    dest: () => path.join(os.homedir(), ".claude", "skills", `${PKG_NAME}.md`),
+    dest: () => path.join(os.homedir(), ".claude", "skills", PKG_NAME, "SKILL.md"),
   },
   "claude-project": {
     label: "Claude Code (project)",
     type: "copy",
-    dest: () => path.join(process.cwd(), ".claude", "skills", `${PKG_NAME}.md`),
+    dest: () => path.join(process.cwd(), ".claude", "skills", PKG_NAME, "SKILL.md"),
   },
   cursor: {
     label: "Cursor",
@@ -125,17 +125,7 @@ function removePlatform(name, platform) {
 }
 
 function autoDetect() {
-  const hits = [];
-  const cwd = process.cwd();
-  const home = os.homedir();
-
-  if (fs.existsSync(path.join(home, ".claude"))) hits.push("claude");
-  if (fs.existsSync(path.join(cwd, ".agents"))) hits.push("agents");
-  if (fs.existsSync(path.join(cwd, ".cursor"))) hits.push("cursor");
-  if (fs.existsSync(path.join(cwd, ".kilocode"))) hits.push("kilocode");
-  if (fs.existsSync(path.join(cwd, ".windsurf"))) hits.push("windsurf");
-
-  return hits.length > 0 ? hits : ["agents"];
+  return ["agents"];
 }
 
 // ── CLI entry ──────────────────────────────────────────────────────────────

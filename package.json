@@ -1,6 +1,6 @@
 {
   "name": "feature-spec",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Turn a built or described backend feature into a structured feature-spec.md consumable by any AI agent or teammate.",
   "bin": {
     "feature-spec": "bin/cli.js"
@@ -10,7 +10,15 @@
     "SKILL.md",
     "assets/"
   ],
-  "keywords": ["claude", "cursor", "codex", "kilocode", "ai-agent", "skill", "feature-spec"],
+  "keywords": [
+    "claude",
+    "cursor",
+    "codex",
+    "kilocode",
+    "ai-agent",
+    "skill",
+    "feature-spec"
+  ],
   "type": "module",
   "license": "MIT",
   "engines": {
